@@ -40,6 +40,17 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: bash tool/setup_signing.sh
       - run: flutter pub get
+      - name: Patch plugins that use the removed proguard-android.txt
+        run: |
+          CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
+          FILES=$(grep -rl "proguard-android.txt" "$CACHE"/hosted/pub.dev/*/android/ \
+                    --include=build.gradle --include=build.gradle.kts 2>/dev/null || true)
+          if [ -n "$FILES" ]; then
+            echo "Patching:"; echo "$FILES"
+            echo "$FILES" | xargs sed -i 's/proguard-android\.txt/proguard-android-optimize.txt/g'
+          else
+            echo "No plugin needs patching."
+          fi
       - run: dart run flutter_launcher_icons
       - run: flutter build appbundle --release --build-number ${{ github.run_number }}
       - run: flutter build apk --release --split-per-abi --build-number ${{ github.run_number }}
