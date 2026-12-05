@@ -7,9 +7,10 @@ VER="${IMGLY_VERSION:-1.5.5}"
 MODELS="${MODELS:-isnet_fp16}"     # add isnet for the larger "Best" model (bigger app)
 
 rm -rf .web_build && mkdir .web_build
-( cd .web_build && npm init -y >/dev/null \
-  && npm install --no-audit --no-fund "@imgly/background-removal@$VER" "@imgly/background-removal-data@$VER" esbuild )
+echo '{"name":"webbuild","version":"1.0.0","private":true}' > .web_build/package.json
+( cd .web_build && npm install --no-audit --no-fund "@imgly/background-removal@$VER" "@imgly/background-removal-data@$VER" esbuild )
 
+mkdir -p assets/web/vendor assets/web/data
 find assets/web/vendor assets/web/data -mindepth 1 ! -name .gitkeep -delete 2>/dev/null || true
 
 printf "export { removeBackground } from '@imgly/background-removal';\n" > .web_build/entry.mjs
